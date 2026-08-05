@@ -1,0 +1,890 @@
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Business Idea Generator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #6c3fd8;
+      --secondary: #3b82d4;
+      --accent: #f59e0b;
+      --pink: #ec4899;
+      --teal: #14b8a6;
+      --bg: #0a0a1a;
+      --surface: #12122a;
+      --surface2: #1a1a38;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255,255,255,0.08);
+      --radius: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 48px;
+      background: rgba(10,10,26,0.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1.2rem; font-weight: 700; color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo .logo-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.9rem;
+      transition: color .25s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 9px 22px; border-radius: 50px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff; font-size: 0.88rem; font-weight: 600;
+      text-decoration: none; transition: opacity .25s;
+    }
+    .nav-cta:hover { opacity: .85; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108,63,216,0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 90% 80%, rgba(59,130,212,0.2) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 10% 70%, rgba(236,72,153,0.15) 0%, transparent 60%);
+    }
+    .hero-orbs { position: absolute; inset: 0; z-index: 0; }
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(60px); opacity: 0.18;
+      animation: drift 10s ease-in-out infinite alternate;
+    }
+    .orb1 { width: 420px; height: 420px; background: var(--primary); top: -80px; left: -100px; animation-delay: 0s; }
+    .orb2 { width: 320px; height: 320px; background: var(--secondary); top: 30%; right: -80px; animation-delay: -3s; }
+    .orb3 { width: 260px; height: 260px; background: var(--pink); bottom: 0; left: 30%; animation-delay: -6s; }
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.05); }
+    }
+
+    /* floating particles */
+    .particles { position: absolute; inset: 0; z-index: 0; }
+    .particle {
+      position: absolute; width: 3px; height: 3px; border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      animation: float-up linear infinite;
+    }
+    @keyframes float-up {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 18px; border-radius: 50px;
+      background: rgba(108,63,216,0.2);
+      border: 1px solid rgba(108,63,216,0.4);
+      font-size: 0.8rem; font-weight: 600; color: #c4aaff;
+      margin-bottom: 28px;
+      animation: fade-in-up .7s ease both;
+    }
+    .badge-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent);
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.5); opacity: .6; }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 800; line-height: 1.15;
+      margin-bottom: 24px;
+      animation: fade-in-up .8s .1s ease both;
+    }
+    .hero h1 .line2 {
+      background: linear-gradient(90deg, #a78bfa, #60a5fa, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 1.15rem; color: var(--muted); max-width: 580px; margin: 0 auto 40px;
+      animation: fade-in-up .8s .2s ease both;
+    }
+    .hero-actions {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+      animation: fade-in-up .8s .3s ease both;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 15px 36px; border-radius: 50px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff; font-size: 1rem; font-weight: 700;
+      text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 8px 32px rgba(108,63,216,0.45);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(108,63,216,0.6); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 15px 36px; border-radius: 50px;
+      background: transparent;
+      color: var(--text); font-size: 1rem; font-weight: 600;
+      text-decoration: none; border: 1px solid var(--border);
+      cursor: pointer; transition: background .2s, border-color .2s;
+    }
+    .btn-secondary:hover { background: var(--surface); border-color: rgba(255,255,255,0.2); }
+
+    .hero-stats {
+      display: flex; justify-content: center; gap: 48px; flex-wrap: wrap;
+      margin-top: 72px; padding-top: 48px;
+      border-top: 1px solid var(--border);
+      animation: fade-in-up .8s .5s ease both;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, #a78bfa, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-label { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTION COMMONS ── */
+    section { padding: 100px 24px; }
+    .section-inner { max-width: 1120px; margin: 0 auto; }
+    .section-label {
+      display: inline-block; padding: 5px 16px; border-radius: 50px;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      background: rgba(108,63,216,0.15); border: 1px solid rgba(108,63,216,0.3);
+      color: #c4aaff; margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(1.7rem, 3.5vw, 2.5rem); font-weight: 800; margin-bottom: 16px;
+    }
+    .section-sub { font-size: 1.05rem; color: var(--muted); max-width: 560px; }
+    .center-text { text-align: center; }
+    .center-text .section-sub { margin: 0 auto; }
+
+    /* ── FEATURES ── */
+    #features { background: var(--surface); }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px; margin-top: 60px;
+    }
+    .feature-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px 28px;
+      transition: transform .3s, box-shadow .3s, border-color .3s;
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: ''; position: absolute; inset: 0; opacity: 0;
+      transition: opacity .3s;
+      border-radius: var(--radius);
+    }
+    .feature-card:hover { transform: translateY(-6px); border-color: rgba(108,63,216,0.4); }
+    .feature-card:hover { box-shadow: 0 20px 60px rgba(108,63,216,0.2); }
+
+    .feature-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 20px;
+    }
+    .fi-purple { background: linear-gradient(135deg, rgba(108,63,216,0.25), rgba(59,130,212,0.15)); }
+    .fi-blue   { background: linear-gradient(135deg, rgba(59,130,212,0.25), rgba(20,184,166,0.15)); }
+    .fi-teal   { background: linear-gradient(135deg, rgba(20,184,166,0.25), rgba(245,158,11,0.15)); }
+    .fi-pink   { background: linear-gradient(135deg, rgba(236,72,153,0.25), rgba(108,63,216,0.15)); }
+
+    .feature-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p  { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+    .feature-tag {
+      display: inline-block; margin-top: 16px;
+      padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+    }
+    .tag-purple { background: rgba(108,63,216,0.2); color: #c4aaff; }
+    .tag-blue   { background: rgba(59,130,212,0.2); color: #93c5fd; }
+    .tag-teal   { background: rgba(20,184,166,0.2); color: #5eead4; }
+    .tag-pink   { background: rgba(236,72,153,0.2); color: #f9a8d4; }
+
+    /* ── HOW IT WORKS ── */
+    #how {
+      background: var(--bg);
+      background-image: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(108,63,216,0.08) 0%, transparent 70%);
+    }
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 32px; margin-top: 60px; position: relative;
+    }
+    .step {
+      text-align: center; padding: 36px 24px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); position: relative;
+    }
+    .step-num {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff; font-size: 1.2rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      box-shadow: 0 6px 24px rgba(108,63,216,0.4);
+    }
+    .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+    .step p  { font-size: 0.88rem; color: var(--muted); }
+
+    /* connector lines between steps */
+    .steps-grid::before {
+      content: '';
+      display: none;
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--surface); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .about-visual {
+      position: relative; display: flex; align-items: center; justify-content: center;
+    }
+    .about-card-main {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 24px; padding: 40px; width: 100%; max-width: 380px;
+      position: relative; z-index: 1;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+    }
+    .about-card-main h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; }
+    .ai-chip {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 18px; border-radius: 12px;
+      background: rgba(108,63,216,0.12); border: 1px solid rgba(108,63,216,0.25);
+      margin-bottom: 14px;
+    }
+    .chip-icon { font-size: 1.3rem; }
+    .chip-title { font-size: 0.9rem; font-weight: 600; }
+    .chip-sub   { font-size: 0.78rem; color: var(--muted); }
+    .chip-bar {
+      height: 5px; border-radius: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      margin-top: 6px;
+    }
+
+    .about-float {
+      position: absolute; padding: 12px 18px; border-radius: 14px;
+      background: var(--surface2); border: 1px solid var(--border);
+      font-size: 0.82rem; font-weight: 600; white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .af1 { top: -20px; right: -30px; }
+    .af2 { bottom: -20px; left: -30px; }
+    .af-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+    .about-text .section-sub { margin-bottom: 28px; max-width: 100%; }
+    .about-list { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
+    .about-list li {
+      display: flex; align-items: flex-start; gap: 12px;
+      font-size: 0.92rem; color: var(--muted);
+    }
+    .check-icon {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; color: #fff; margin-top: 1px;
+    }
+
+    /* ── TESTIMONIALS ── */
+    #testimonials {
+      background: var(--bg);
+      background-image: radial-gradient(ellipse 80% 60% at 30% 50%, rgba(20,184,166,0.06) 0%, transparent 60%);
+    }
+    .testi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px; margin-top: 60px;
+    }
+    .testi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+    }
+    .stars { color: var(--accent); font-size: 0.9rem; margin-bottom: 14px; letter-spacing: 2px; }
+    .testi-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.75; margin-bottom: 20px; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 700;
+    }
+    .av1 { background: linear-gradient(135deg, var(--primary), #a78bfa); }
+    .av2 { background: linear-gradient(135deg, var(--secondary), var(--teal)); }
+    .av3 { background: linear-gradient(135deg, var(--pink), var(--accent)); }
+    .testi-name { font-size: 0.88rem; font-weight: 700; }
+    .testi-role { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── CTA BANNER ── */
+    #cta {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 60%, var(--teal) 100%);
+      padding: 80px 24px;
+    }
+    .cta-inner { max-width: 700px; margin: 0 auto; text-align: center; }
+    .cta-inner h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; margin-bottom: 16px; }
+    .cta-inner p  { font-size: 1.05rem; color: rgba(255,255,255,0.8); margin-bottom: 36px; }
+    .btn-white {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 15px 40px; border-radius: 50px;
+      background: #fff; color: var(--primary);
+      font-size: 1rem; font-weight: 700;
+      text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-white:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--surface); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+    .contact-info h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: 14px; }
+    .contact-info p  { color: var(--muted); font-size: 0.95rem; margin-bottom: 32px; }
+    .contact-item {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+    }
+    .ci-icon {
+      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+      background: rgba(108,63,216,0.15); border: 1px solid rgba(108,63,216,0.25);
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .ci-label { font-size: 0.78rem; color: var(--muted); }
+    .ci-value { font-size: 0.92rem; font-weight: 600; }
+
+    .contact-form { display: flex; flex-direction: column; gap: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 16px;
+      color: var(--text); font-size: 0.9rem;
+      outline: none; transition: border-color .2s;
+      font-family: inherit; resize: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--primary); }
+    .form-group textarea { height: 120px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 64px 24px 32px;
+    }
+    .footer-grid {
+      max-width: 1120px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px;
+      margin-bottom: 48px;
+    }
+    .footer-brand .nav-logo { margin-bottom: 16px; }
+    .footer-brand p { font-size: 0.88rem; color: var(--muted); max-width: 280px; }
+    .footer-col h4 { font-size: 0.88rem; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul li a { font-size: 0.85rem; color: var(--muted); text-decoration: none; transition: color .2s; }
+    .footer-col ul li a:hover { color: var(--text); }
+    .footer-bottom {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 28px; border-top: 1px solid var(--border);
+      flex-wrap: wrap; gap: 12px;
+    }
+    .footer-bottom span { font-size: 0.82rem; color: var(--muted); }
+    .social-links { display: flex; gap: 12px; }
+    .social-link {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; text-decoration: none;
+      transition: background .2s, border-color .2s;
+    }
+    .social-link:hover { background: var(--surface2); border-color: rgba(255,255,255,0.2); }
+
+    /* ── Made with Bob footer ── */
+    .made-with {
+      text-align: center; padding: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem; color: var(--muted);
+      background: var(--bg);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .about-grid { grid-template-columns: 1fr; gap: 48px; }
+      .about-visual { order: -1; }
+      .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      section { padding: 72px 20px; }
+      .hero-stats { gap: 28px; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .af1, .af2 { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  
+  <nav>
+    <a href="#hero" class="nav-logo">
+      <div class="logo-icon">💡</div>
+      BizMind AI
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#chat" class="nav-cta">Launch AI →</a>
+  </nav>
+
+  
+  <section class="hero" id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-orbs">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+    </div>
+    <div class="particles" id="particles"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Powered by IBM watsonx Orchestrate
+      </div>
+      <h1>
+        Turn Your Ideas Into<br />
+        <span class="line2">Profitable Businesses</span>
+      </h1>
+      <p>
+        Harness the power of AI to generate smart business ideas,
+        uncover market trends, and get step-by-step startup guidance —
+        all in seconds.
+      </p>
+      <div class="hero-actions">
+        <a href="#chat" class="btn-primary">
+          ⚡ Get Started Free
+        </a>
+        <a href="#how" class="btn-secondary">
+          ▶️ See How It Works
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">50K+</div>
+          <div class="stat-label">Ideas Generated</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">98%</div>
+          <div class="stat-label">Satisfaction Rate</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">12K+</div>
+          <div class="stat-label">Entrepreneurs Helped</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">180+</div>
+          <div class="stat-label">Industries Covered</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="features">
+    <div class="section-inner">
+      <div class="center-text">
+        <span class="section-label">✨ Core Features</span>
+        <h2 class="section-title">Everything You Need to Launch</h2>
+        <p class="section-sub">Four intelligent tools working together to accelerate your entrepreneurial journey.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon fi-purple">🧠</div>
+          <h3>AI Business Ideas</h3>
+          <p>Get personalized, data-driven business ideas tailored to your skills, interests, budget, and local market conditions.</p>
+          <span class="feature-tag tag-purple">AI-Powered</span>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon fi-blue">📈</div>
+          <h3>Market Trends</h3>
+          <p>Stay ahead of the curve with real-time analysis of emerging market trends, consumer behavior shifts, and industry forecasts.</p>
+          <span class="feature-tag tag-blue">Live Data</span>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon fi-teal">🧭</div>
+          <h3>Startup Guidance</h3>
+          <p>Receive actionable step-by-step roadmaps covering legal setup, funding strategies, team building, and growth hacking.</p>
+          <span class="feature-tag tag-teal">Step-by-Step</span>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon fi-pink">📋</div>
+          <h3>Business Plan</h3>
+          <p>Auto-generate a structured business plan including executive summary, financial projections, SWOT analysis, and go-to-market strategy.</p>
+          <span class="feature-tag tag-pink">Auto-Generated</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="how">
+    <div class="section-inner">
+      <div class="center-text">
+        <span class="section-label">🔄 How It Works</span>
+        <h2 class="section-title">From Idea to Launch in 4 Steps</h2>
+        <p class="section-sub">Our AI agent guides you through a streamlined process to validate and build your business.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Share Your Interests</h3>
+          <p>Tell the AI about your skills, passions, budget, and target market to personalise your results.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Get AI Ideas</h3>
+          <p>Receive a curated list of business ideas ranked by viability, market size, and alignment with your profile.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Analyse &amp; Validate</h3>
+          <p>Dig deeper into any idea with competitive analysis, revenue models, and risk assessments.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Build Your Plan</h3>
+          <p>Export a complete business plan and get ongoing AI mentorship as you build and scale your startup.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="about">
+    <div class="section-inner">
+      <div class="about-grid">
+        <div class="about-visual">
+          <div class="about-card-main">
+            <h3>🤖 AI Agent Status</h3>
+            <div class="ai-chip">
+              <span class="chip-icon">🧠</span>
+              <div>
+                <div class="chip-title">Business Idea Engine</div>
+                <div class="chip-sub">Processing market data...</div>
+                <div class="chip-bar" style="width:82%"></div>
+              </div>
+            </div>
+            <div class="ai-chip">
+              <span class="chip-icon">📈</span>
+              <div>
+                <div class="chip-title">Trend Analyser</div>
+                <div class="chip-sub">Scanning 2,400 sources</div>
+                <div class="chip-bar" style="width:65%;background:linear-gradient(90deg, var(--secondary), var(--teal))"></div>
+              </div>
+            </div>
+            <div class="ai-chip">
+              <span class="chip-icon">📋</span>
+              <div>
+                <div class="chip-title">Plan Generator</div>
+                <div class="chip-sub">Templates ready</div>
+                <div class="chip-bar" style="width:95%;background:linear-gradient(90deg, var(--pink), var(--accent))"></div>
+              </div>
+            </div>
+          </div>
+          <div class="about-float af1">
+            <span class="af-dot" style="background:var(--teal)"></span>
+            AI Online &amp; Ready
+          </div>
+          <div class="about-float af2">
+            <span class="af-dot" style="background:var(--accent)"></span>
+            IBM watsonx Powered
+          </div>
+        </div>
+
+        <div class="about-text">
+          <span class="section-label">💬 About BizMind AI</span>
+          <h2 class="section-title">Your Intelligent Business Partner</h2>
+          <p class="section-sub">
+            BizMind AI is an advanced AI agent built on IBM watsonx Orchestrate, trained on millions of business cases,
+            market reports, and startup success stories to give you the smartest, most relevant guidance possible.
+          </p>
+          <ul class="about-list">
+            <li><span class="check-icon">✓</span> Trained on 5M+ real-world business cases and market datasets</li>
+            <li><span class="check-icon">✓</span> Continuously updated with latest industry trends and regulations</li>
+            <li><span class="check-icon">✓</span> Provides contextual, personalised recommendations — not generic advice</li>
+            <li><span class="check-icon">✓</span> Enterprise-grade AI infrastructure by IBM watsonx</li>
+            <li><span class="check-icon">✓</span> Available 24/7 with instant responses, no waiting</li>
+          </ul>
+          <a href="#chat" class="btn-primary">
+            💬 Chat With the AI Now
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="testimonials">
+    <div class="section-inner">
+      <div class="center-text">
+        <span class="section-label">⭐ Success Stories</span>
+        <h2 class="section-title">Entrepreneurs Love BizMind AI</h2>
+        <p class="section-sub">Real people, real results — see what our community is saying.</p>
+      </div>
+
+      <div class="testi-grid">
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>"BizMind AI gave me 10 highly specific business ideas in under 2 minutes. I went from zero to launching my e-commerce store in 6 weeks. Absolutely incredible tool!"</p>
+          <div class="testi-author">
+            <div class="avatar av1">S</div>
+            <div>
+              <div class="testi-name">Sarah Mitchell</div>
+              <div class="testi-role">E-Commerce Founder, Sydney</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>"The market trend analysis alone is worth it. I discovered a gap in the sustainable packaging space and used the AI-generated business plan to secure seed funding."</p>
+          <div class="testi-author">
+            <div class="avatar av2">J</div>
+            <div>
+              <div class="testi-name">James Okafor</div>
+              <div class="testi-role">Startup Founder, Lagos</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>"As someone with no business background, the step-by-step startup guidance was a game-changer. The AI explained everything from business registration to marketing strategy."</p>
+          <div class="testi-author">
+            <div class="avatar av3">P</div>
+            <div>
+              <div class="testi-name">Priya Sharma</div>
+              <div class="testi-role">SaaS Entrepreneur, Bangalore</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="cta" style="padding:80px 24px">
+    <div class="cta-inner">
+      <h2>Ready to Build Your Dream Business?</h2>
+      <p>Join over 12,000 entrepreneurs who've already used BizMind AI to launch, validate, and grow their ideas.</p>
+      <a href="#chat" class="btn-white">
+        ⚡ Start for Free — No Sign-up Needed
+      </a>
+    </div>
+  </section>
+
+  
+  <section id="contact">
+    <div class="section-inner">
+      <div class="contact-grid">
+        <div class="contact-info">
+          <span class="section-label">📬 Get In Touch</span>
+          <h3>We'd Love to Hear From You</h3>
+          <p>Have questions about BizMind AI, partnership opportunities, or enterprise plans? Reach out — our team typically responds within 24 hours.</p>
+
+          <div class="contact-item">
+            <div class="ci-icon">✉️</div>
+            <div>
+              <div class="ci-label">Email</div>
+              <div class="ci-value">hello@bizmindai.com</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="ci-icon">📞</div>
+            <div>
+              <div class="ci-label">Phone</div>
+              <div class="ci-value">+61 2 0000 0000</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="ci-icon">📍</div>
+            <div>
+              <div class="ci-label">Location</div>
+              <div class="ci-value">Sydney, Australia (IBM Cloud AU-SYD)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" />
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" />
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" />
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea></textarea>
+          </div>
+          <button class="btn-primary" style="align-self:flex-start;border:none">
+            📨 Send Message
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="chat" style="background:var(--bg);padding:80px 24px">
+    <div class="section-inner center-text">
+      <span class="section-label">💬 AI Assistant</span>
+      <h2 class="section-title">Chat With Your Smart Business Advisor</h2>
+      <p class="section-sub" style="margin:0 auto 40px">
+        Start a conversation with our IBM watsonx-powered AI agent. Ask about business ideas, market research, funding, or anything startup-related.
+      </p>
+      <div id="root" style="min-height:500px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)"></div>
+    </div>
+  </section>
+
+  
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <div class="logo-icon">💡</div>
+          BizMind AI
+        </div>
+        <p>The world's smartest AI-powered business idea generator, built on IBM watsonx Orchestrate for entrepreneurs everywhere.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How It Works</a></li>
+          <li><a href="#testimonials">Reviews</a></li>
+          <li><a href="#chat">Try Now</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#contact">Careers</a></li>
+          <li><a href="#contact">Partners</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#hero">Privacy Policy</a></li>
+          <li><a href="#hero">Terms of Service</a></li>
+          <li><a href="#hero">Cookie Policy</a></li>
+          <li><a href="#hero">Security</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2025 BizMind AI. All rights reserved. Powered by IBM watsonx Orchestrate.</span>
+      <div class="social-links">
+        <a class="social-link" href="#hero" title="X / Twitter">𝕏</a>
+        <a class="social-link" href="#hero" title="LinkedIn">in</a>
+        <a class="social-link" href="#hero" title="GitHub">GH</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="made-with">Made with IBM Bob</div>
+<script>
+  window.wxOConfiguration = {
+    orchestrationID: "9180d3ce630148afa52237f85d0572a8_98d3cc56-7ae1-40f4-87a0-6e66887699a6",
+    hostURL: "https://au-syd.watson-orchestrate.cloud.ibm.com",
+    rootElementID: "root",
+    deploymentPlatform: "ibmcloud",
+    crn: "crn:v1:bluemix:public:watsonx-orchestrate:au-syd:a/9180d3ce630148afa52237f85d0572a8:98d3cc56-7ae1-40f4-87a0-6e66887699a6::",
+    chatOptions: {
+        agentId: "569bac4b-b1fc-412b-b610-f2dad05b0a79", 
+    }
+  };
+  setTimeout(function () {
+    const script = document.createElement('script');
+    script.src = `${window.wxOConfiguration.hostURL}/wxochat/wxoLoader.js?embed=true`;
+    script.addEventListener('load', function () {
+        wxoLoader.init();
+    });
+    document.head.appendChild(script);
+  }, 0);                     
+</script>
+  
+  
+
+  
+  
+
+</body>
+</html>
